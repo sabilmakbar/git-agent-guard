@@ -1,6 +1,8 @@
 name: tests
 on:
-  push: {branches: [main]}
+  push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
 jobs:
   test:
@@ -10,14 +12,16 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-tags: true
       - name: shellcheck
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y shellcheck
-          # excluded: SC1090/SC1091 dynamic source paths, SC2317 trap-invoked
-          # cleanup, SC2088 literal tilde matched in command text — all
-          # structural false positives here.
-          shellcheck -s sh -e SC1090,SC1091,SC2317,SC2088 core/lib.sh core/checks/*.sh dispatcher/dispatch.sh adapters/claude-code/pretooluse.sh install.sh
+          # excluded: SC1090/SC1091 dynamic source paths, SC2317/SC2329 trap-invoked
+          # cleanup (SC2329 is the newer shellcheck's code for it), SC2088 literal
+          # tilde matched in command text — all structural false positives here.
+          shellcheck -s sh -e SC1090,SC1091,SC2317,SC2329,SC2088 core/lib.sh core/checks/*.sh dispatcher/dispatch.sh adapters/claude-code/pretooluse.sh install.sh
       - name: run suites
         run: |
           for t in tests/*.sh; do echo "== $t"; "$t"; done
