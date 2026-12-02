@@ -5,9 +5,20 @@ the guard runs from its checkout and does not depend on the sibling kits' versio
 
 ## Unreleased
 
-- Adds an opt-in commit-message check (`COMMIT_MSG_CHECK=on`): a `git commit` command
-  with an email address, a home-directory path, or a term from the user's own
-  `commit-message-terms` list pauses and asks.
+- Adds an opt-in commit-message check (`COMMIT_MSG_CHECK=on`): a `git commit`, `tag`,
+  `merge` or `stash` command, or a `gh pr` or `gh issue` create, edit, comment or
+  review command, with an email address, a home-directory path (macOS, Linux,
+  Windows or `~/`), or a term from the user's own `commit-message-terms` list
+  pauses and asks. The command is cut into parts at `;`, `&&`, `||`, `|`, `&` and
+  line breaks, outside quotes and heredoc bodies, and only the part that is itself
+  one of these commands is read, so a chained `cp /Users/x/f /tmp` does not trigger
+  it. What is piped into the command is read too (an `echo` or `printf` text, or
+  the files a `cat` names). A message file (`-F`, `--file`, `--body-file`, or a `<`
+  redirect) is read, and its own path is not counted.
+- Fixes the working-directory lookup for a `cd <dir>` or `git -C <dir>` prefix whose
+  directory is quoted or has a backslash before a space. It fell back to the current
+  directory, so the checks that read repository state (push identity, branch delete,
+  attribution, new files) looked at the wrong repository.
 
 ## 0.1.0
 
