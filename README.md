@@ -119,6 +119,14 @@ git -C ~/git-agent-guard checkout vX.Y.Z
 `git pull` does not update a tag-pinned checkout. The [changelog](CHANGELOG.md)
 records what each release contains.
 
+### Developing the guard
+
+Because the kit runs from the clone, an edit, a branch switch or a `git pull` in that
+folder changes what the hook does at once, and moves the checkout off its release tag.
+To work on the guard itself, make a second clone or a `git worktree` in another
+folder, and leave the installed clone on its release tag. Run the test suites from
+the working copy, and install only from a release.
+
 The install does not touch Claude Code's `attribution` keys. Whether commits and PR
 bodies carry an agent footer is your policy, or your organization's, and some
 organizations require one; the kit has no business suppressing it.
