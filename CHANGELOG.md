@@ -3,7 +3,7 @@
 Notable changes, newest first. Versions identify tagged states of this repository;
 the guard runs from its checkout and does not depend on the sibling kits' versions.
 
-## Unreleased
+## 0.2.0
 
 - Adds an opt-in commit-message check (`COMMIT_MSG_CHECK=on`): a `git commit`, `tag`,
   `merge` or `stash` command, or a `gh pr` or `gh issue` create, edit, comment or

@@ -100,7 +100,7 @@ shows the plan without doing any of it.
 You need `jq`.
 
 ```bash
-git clone --branch v0.1.0 https://github.com/sabilmakbar/git-agent-guard.git ~/git-agent-guard
+git clone --branch v0.2.0 https://github.com/sabilmakbar/git-agent-guard.git ~/git-agent-guard
 ~/git-agent-guard/install.sh --mode managed     # or --mode advisory
 ```
 
