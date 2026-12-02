@@ -182,9 +182,17 @@ to a remote no line covers pauses and asks. No file at all means the check is of
 ### Commit-message checking is opt-in
 
 A commit message is permanent and usually pushed, so personal details in one cannot
-be removed later without rewriting history. With the check on, a `git commit` command
-that contains an email address or a home-directory path (`/Users/<name>`, `/home/<name>`)
-pauses and asks. It is off by default; turn it on in `~/.config/git-agent-guard/config`:
+be removed later without rewriting history. A PR or issue text is public. With the
+check on, these commands pause and ask when they contain an email address or a
+home-directory path:
+
+- `git commit`, `git tag`, `git merge` and `git stash`
+- `gh pr create|edit|comment|review` and `gh issue create|edit|comment`
+
+A home-directory path is `/Users/<name>`, `/home/<name>`, `C:\Users\<name>` (also
+`C:/Users/<name>`, and with doubled backslashes), or a `~/` path. Git Bash
+(`/c/Users/<name>`) and WSL (`/mnt/c/Users/<name>`) paths are covered by the first form.
+It is off by default; turn it on in `~/.config/git-agent-guard/config`:
 
 ```
 COMMIT_MSG_CHECK=on
@@ -195,13 +203,24 @@ employer name, a ticket-key pattern), list them in
 `~/.config/git-agent-guard/commit-message-terms`: one extended regex per line, blank
 lines and `#` comments ignored, matched case-insensitively.
 
-It reads only the text after the `commit` word, so a `git -C <path>` or `cd <path> &&`
-prefix is not mistaken for message text. The `noreply` address of the attribution
-trailer and `git@host` remotes are not counted. A message read from a file
-(`-F <file>`, `--file=<file>`) is scanned too, when the file exists at that moment;
-`-F -` is read from the heredoc in the command. A file that an earlier command will
-create, or a path with a space in it, cannot be read. The verdict is an ask, not a
-deny, because a match may be intended.
+The command is cut into parts at `;`, `&&`, `||`, `|`, `&` and line breaks, outside
+quotes and heredoc bodies. Only a part that is itself one of the commands above is
+read, so a `cp /Users/<name>/f /tmp` chained after a commit does not trigger it. In
+that part, only the text after the verb word is read, so a `git -C <path>` prefix is
+not mistaken for message text. What is piped into the command is read too: the text
+of an `echo` or `printf`, or the files a `cat` names. The `noreply` address of the
+attribution trailer and `git@host` remotes are not counted. A message read from a
+file (`-F <file>`, `--file=<file>`, `--body-file <file>`, or an unquoted `< <file>`
+redirect) is scanned too, when the file exists at that moment, and the file's own
+path is not counted as text; `-F -` is read from the heredoc in the command. A path
+may be quoted or have its spaces escaped with a backslash. A file that an earlier
+command will create cannot be read, and neither can a relative path after
+`cd "<quoted dir>"`, because the shared working-directory lookup reads only an
+unquoted `cd` or `-C` directory. A glob such as `cat *.txt` is not expanded. The
+verdict is an ask, not a deny, because a match may be intended.
+
+These commands inside `( )`, `{ }`, `$( )`, backticks or `sh -c` are not read here,
+because the hidden-invocation check already denies them, so they never run.
 
 ## What you will notice day to day
 
@@ -250,7 +269,9 @@ get). The same one-liner with `"ls"` as the command should print nothing at all.
   the content on the base under a new SHA, so ancestry alone would refuse forever.
   The check compares patches when ancestry fails, and refuses only when something
   on the branch is genuinely absent from the base.
-- Works on macOS (bash 3.2, BSD tools) and Linux. CI runs the suites on both.
+- Works on macOS (bash 3.2, BSD tools) and Linux. CI runs the suites on both. The
+  commit-message check also recognises Windows home paths in command text, but the
+  guard itself is not tested on Windows.
 
 ## FAQ
 
