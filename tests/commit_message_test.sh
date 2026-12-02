@@ -75,9 +75,9 @@ t "--body-file quoted, a space"   3 "gh pr create --title t --body-file \"$mdir/
 t "-F clean file, a space"        0 "git commit -F \"$mdir/sub dir/ok.txt\""
 t "-F home path with a space, missing" 0 'git commit -F "/Users/some one/none.txt"'
 t "-F windows path with a space"  0 'git commit -F "C:\Users\some one\none.txt"'
-# Known limit of the shared gag_workdir: it reads only an unquoted cd or -C
-# directory, so a relative file after cd into a quoted directory is not found.
-t "relative file, cd to quoted dir: not found" 0 "cd \"$mdir/sub dir\" && git commit -F bad.txt"
+t "relative file, cd to quoted dir"  3 "cd \"$mdir/sub dir\" && git commit -F bad.txt"
+t "relative file, -C quoted dir"     3 "git -C \"$mdir/sub dir\" commit -F bad.txt"
+t "relative file, cd escaped dir"    3 "cd $mdir/sub\\ dir && git commit -F bad.txt"
 t "< quoted, a space"             3 "git commit -F - < \"$mdir/sub dir/bad.txt\""
 t "< escaped space"               3 "git commit -F - < $mdir/sub\\ dir/bad.txt"
 t "< clean, a space"              0 "git commit -F - < \"$mdir/sub dir/ok.txt\""

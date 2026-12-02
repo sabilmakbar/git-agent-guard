@@ -214,9 +214,7 @@ file (`-F <file>`, `--file=<file>`, `--body-file <file>`, or an unquoted `< <fil
 redirect) is scanned too, when the file exists at that moment, and the file's own
 path is not counted as text; `-F -` is read from the heredoc in the command. A path
 may be quoted or have its spaces escaped with a backslash. A file that an earlier
-command will create cannot be read, and neither can a relative path after
-`cd "<quoted dir>"`, because the shared working-directory lookup reads only an
-unquoted `cd` or `-C` directory. A glob such as `cat *.txt` is not expanded. The
+command will create cannot be read. A glob such as `cat *.txt` is not expanded. The
 verdict is an ask, not a deny, because a match may be intended.
 
 These commands inside `( )`, `{ }`, `$( )`, backticks or `sh -c` are not read here,

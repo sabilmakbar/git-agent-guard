@@ -116,11 +116,16 @@ gag_commit_msg_check() {
 }
 
 # gag_workdir CMD -> prints the directory git will run in, resolving the two
-# common prefixes: `cd <path> && git ...` and `git -C <path> ...`. Falls back
-# to the current directory. Best-effort; unresolvable paths print nothing.
+# common prefixes: `cd <path> && git ...` and `git -C <path> ...`. The path may be
+# "double quoted" or 'single quoted' (either may hold spaces), or bare with a
+# backslash before a space. Falls back to the current directory. Best-effort;
+# unresolvable paths print nothing.
 gag_workdir() {
-    _d=$(printf '%s' "$1" | sed -n 's/^[[:space:]]*cd[[:space:]]\{1,\}\([^;&|[:space:]]\{1,\}\).*/\1/p')
-    [ -z "$_d" ] && _d=$(printf '%s' "$1" | sed -n 's/.*git[[:space:]]\{1,\}-C[[:space:]]\{1,\}\([^[:space:]]\{1,\}\).*/\1/p')
+    _sq=$(printf '\047')
+    # Groups 2 to 4 hold the path: double quoted, single quoted, bare.
+    _p="(\"([^\"]*)\"|${_sq}([^${_sq}]*)${_sq}|((\\\\ |[^[:space:];&|\"${_sq}])+))"
+    _d=$(printf '%s' "$1" | sed -nE "s/^[[:space:]]*cd[[:space:]]+${_p}.*/\\2\\3\\4/p" | sed 's/\\ / /g')
+    [ -z "$_d" ] && _d=$(printf '%s' "$1" | sed -nE "s/.*git[[:space:]]+-C[[:space:]]+${_p}.*/\\2\\3\\4/p" | sed 's/\\ / /g')
     case "$_d" in
         "~") _d="$HOME" ;;
         "~/"*) _d="$HOME/${_d#\~/}" ;;
